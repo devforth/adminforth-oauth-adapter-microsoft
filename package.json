@@ -7,10 +7,10 @@
   "engines": {
     "node": ">=22"
   },
+  "files": ["dist"],
   "scripts": {
     "build": "tsc",
-    "test": "vitest run",
-    "rollout": "npm run build && npm publish --access public"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "DevForth (https://devforth.io)",
