@@ -4,6 +4,9 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const microsoftJWKS = createRemoteJWKSet(new URL("https://login.microsoftonline.com/common/discovery/v2.0/keys"));
 
+// tid of all personal Microsoft accounts
+const PERSONAL_ACCOUNTS_TENANT_ID = '9188040d-6c67-4c5b-b112-36a304b66dad';
+
 const emailDomain = (email?: string | null) => email?.split('@').pop()?.toLowerCase();
 
 function isValidMicrosoftIssuer(payload: Record<string, unknown>) {
@@ -74,7 +77,10 @@ export default class AdminForthAdapterMicrosoftOauth2 implements OAuth2Adapter {
           }
 
           const email = typeof payload.email === 'string' ? payload.email : undefined;
-          if (email) {
+          // an admin of any tenant can set the email of a work account to any address (nOAuth), so without a verified
+          // domain owner (xms_edov) the email is taken from Graph below
+          const isEmailVerified = payload.xms_edov === true || payload.tid === PERSONAL_ACCOUNTS_TENANT_ID;
+          if (email && isEmailVerified) {
             return {
               provider: this.constructor.name,
               subject: typeof payload.oid === 'string' ? payload.oid : payload.sub,
